@@ -21,7 +21,13 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 function AdminDashboard() {
   const navigate = useNavigate();
-  const [stats, setStats] = useState(null);
+  const [stats, setStats] = useState({
+    totalUsers: 0,
+    totalHostels: 0,
+    totalBookings: 0,
+    totalRevenue: 0,
+    totalReviews: 0
+  });
   const [users, setUsers] = useState([]);
   const [hostels, setHostels] = useState([]);
   const [bookings, setBookings] = useState([]);
@@ -56,11 +62,12 @@ function AdminDashboard() {
       if (!statsRes.ok) throw new Error('Failed to fetch stats');
       const statsData = await statsRes.json();
       setStats({
-  totalUsers: statsData?.totalUsers || 0,
-  totalHostels: statsData?.totalHostels || 0,
-  totalBookings: statsData?.totalBookings || 0,
-  totalRevenue: statsData?.totalRevenue || 0
-});
+        totalUsers: statsData?.totalUsers || 0,
+        totalHostels: statsData?.totalHostels || 0,
+        totalBookings: statsData?.totalBookings || 0,
+        totalRevenue: statsData?.totalRevenue || 0,
+        totalReviews: statsData?.totalReviews || 0
+      });
 
       const usersRes = await fetch(`${API_URL}/api/admin/users`, { headers: { 'Authorization': `Bearer ${token}` } });
       if (!usersRes.ok) throw new Error('Failed to fetch users');
@@ -207,7 +214,7 @@ function AdminDashboard() {
               <Card sx={{ borderRadius: 3, background: 'linear-gradient(135deg, #1a1a2e, #0f3460)', color: 'white' }}>
                 <CardContent>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Box><Typography variant="caption" sx={{ opacity: 0.7 }}>Total Users</Typography><Typography variant="h4" sx={{ fontWeight: 700 }}>{stats.stats.totalUsers}</Typography></Box>
+                    <Box><Typography variant="caption" sx={{ opacity: 0.7 }}>Total Users</Typography><Typography variant="h4" sx={{ fontWeight: 700 }}>{stats.totalUsers}</Typography></Box>
                     <Avatar sx={{ bgcolor: 'rgba(255,255,255,0.2)' }}><People /></Avatar>
                   </Box>
                 </CardContent>
@@ -217,7 +224,7 @@ function AdminDashboard() {
               <Card sx={{ borderRadius: 3, background: 'linear-gradient(135deg, #e94560, #c73652)', color: 'white' }}>
                 <CardContent>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Box><Typography variant="caption" sx={{ opacity: 0.7 }}>Total Hostels</Typography><Typography variant="h4" sx={{ fontWeight: 700 }}>{stats.stats.totalHostels}</Typography></Box>
+                    <Box><Typography variant="caption" sx={{ opacity: 0.7 }}>Total Hostels</Typography><Typography variant="h4" sx={{ fontWeight: 700 }}>{stats.totalHostels}</Typography></Box>
                     <Avatar sx={{ bgcolor: 'rgba(255,255,255,0.2)' }}><Hotel /></Avatar>
                   </Box>
                 </CardContent>
@@ -227,7 +234,7 @@ function AdminDashboard() {
               <Card sx={{ borderRadius: 3, background: 'linear-gradient(135deg, #2d3436, #636e72)', color: 'white' }}>
                 <CardContent>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Box><Typography variant="caption" sx={{ opacity: 0.7 }}>Total Bookings</Typography><Typography variant="h4" sx={{ fontWeight: 700 }}>{stats.stats.totalBookings}</Typography></Box>
+                    <Box><Typography variant="caption" sx={{ opacity: 0.7 }}>Total Bookings</Typography><Typography variant="h4" sx={{ fontWeight: 700 }}>{stats.totalBookings}</Typography></Box>
                     <Avatar sx={{ bgcolor: 'rgba(255,255,255,0.2)' }}><BookOnline /></Avatar>
                   </Box>
                 </CardContent>
@@ -237,7 +244,7 @@ function AdminDashboard() {
               <Card sx={{ borderRadius: 3, background: 'linear-gradient(135deg, #f9a825, #f57f17)', color: 'white' }}>
                 <CardContent>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Box><Typography variant="caption" sx={{ opacity: 0.7 }}>Total Reviews</Typography><Typography variant="h4" sx={{ fontWeight: 700 }}>{stats.stats.totalReviews}</Typography></Box>
+                    <Box><Typography variant="caption" sx={{ opacity: 0.7 }}>Total Reviews</Typography><Typography variant="h4" sx={{ fontWeight: 700 }}>{stats.totalReviews}</Typography></Box>
                     <Avatar sx={{ bgcolor: 'rgba(255,255,255,0.2)' }}><Star /></Avatar>
                   </Box>
                 </CardContent>
@@ -298,7 +305,6 @@ function AdminDashboard() {
                     <TableCell sx={{ fontWeight: 500 }}>{h.name}</TableCell>
                     <TableCell>{h.city}</TableCell>
                     <TableCell>{formatPrice(h.price_per_year)}</TableCell>
-                    {/* ✅ UPDATED: Owner cell is now a clickable link to owner profile */}
                     <TableCell>
                       {h.owner_name ? (
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
